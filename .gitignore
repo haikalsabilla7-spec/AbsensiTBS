@@ -1,0 +1,19 @@
+# Frontend (Expo / React Native)
+node_modules/
+.expo/
+.idea/
+dist/
+web-build/
+
+# Backend (Django / Python)
+venv/
+env/
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+
+# Environment & OS
+.env
+.DS_Store
+Thumbs.db
