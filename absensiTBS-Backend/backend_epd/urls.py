@@ -18,6 +18,7 @@ from core.views import (
     server_time_view,
     submit_work_progress,
     user_management_view,
+    today_status_view,
 )
 
 router = DefaultRouter()
@@ -26,6 +27,7 @@ router.register(r'overtimes', OvertimeViewSet)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('api/today-status/', today_status_view, name='today-status'),
 
     # Server Time Anchor
     path('api/server-time/', server_time_view, name='server-time'),

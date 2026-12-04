@@ -7,12 +7,13 @@ import {
   ActivityIndicator,
   Alert,
   RefreshControl,
-  Platform,
   SafeAreaView,
   TextInput,
   Modal,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { BASE_URL } from '../config/api';
+import styles from '../styles/persetujuanLemburStyles';
 
 export default function OvertimeApprovalScreen({ route, navigation }: any) {
   const user = route?.params?.user || {};
@@ -22,13 +23,10 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
 
-  // State Modal Alasan Penolakan Wajib
   const [rejectModalVisible, setRejectModalVisible] = useState<boolean>(false);
   const [selectedOvertimeId, setSelectedOvertimeId] = useState<number | null>(null);
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [submittingAction, setSubmittingAction] = useState<boolean>(false);
-
-  const BASE_URL = 'http://127.0.0.1:8000';
 
   const fetchOvertimeRequests = async () => {
     try {
@@ -116,50 +114,24 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
   ];
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
-      {/* HEADER */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          backgroundColor: '#FFFFFF',
-          paddingHorizontal: 16,
-          paddingTop: Platform.OS === 'ios' ? 10 : 16,
-          paddingBottom: 14,
-          borderBottomWidth: 1,
-          borderBottomColor: '#E2E8F0',
-        }}
-      >
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.header}>
         <TouchableOpacity
           onPress={() => navigation?.goBack()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 16 }}
+          style={styles.backBtn}
           activeOpacity={0.6}
         >
           <Feather name="arrow-left" size={18} color="#051D5C" />
-          <Text style={{ fontSize: 14, fontWeight: '700', color: '#051D5C' }}>Kembali</Text>
+          <Text style={styles.backBtnText}>Kembali</Text>
         </TouchableOpacity>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: '#09090B' }}>
-          Persetujuan Lembur (SPK)
-        </Text>
+        <Text style={styles.headerTitle}>Persetujuan Lembur (SPK)</Text>
       </View>
 
-      {/* PENCARIAN & FILTER STATUS */}
-      <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            backgroundColor: '#FFFFFF',
-            borderWidth: 1,
-            borderColor: '#CBD5E1',
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            marginBottom: 10,
-          }}
-        >
+      <View style={styles.filterSection}>
+        <View style={styles.searchBox}>
           <Feather name="search" size={15} color="#64748B" />
           <TextInput
-            style={{ flex: 1, paddingVertical: 9, paddingHorizontal: 8, fontSize: 12, color: '#09090B' }}
+            style={styles.searchInput}
             placeholder="Cari nama teknisi, NIP, atau alasan..."
             placeholderTextColor="#94A3B8"
             value={searchQuery}
@@ -167,24 +139,16 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
           />
         </View>
 
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={styles.tabRow}>
           {filterTabs.map((tab) => {
             const active = filterStatus === tab.key;
             return (
               <TouchableOpacity
                 key={tab.key}
                 onPress={() => setFilterStatus(tab.key)}
-                style={{
-                  flex: 1,
-                  paddingVertical: 7,
-                  borderRadius: 6,
-                  borderWidth: 1,
-                  borderColor: active ? '#051D5C' : '#CBD5E1',
-                  backgroundColor: active ? '#051D5C' : '#FFFFFF',
-                  alignItems: 'center',
-                }}
+                style={[styles.tabBtn, active && styles.tabBtnActive]}
               >
-                <Text style={{ fontSize: 10, fontWeight: '700', color: active ? '#FFFFFF' : '#64748B' }}>
+                <Text style={[styles.tabText, active && styles.tabTextActive]}>
                   {tab.label}
                 </Text>
               </TouchableOpacity>
@@ -194,7 +158,7 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
       </View>
 
       <ScrollView
-        contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
+        contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -207,126 +171,116 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
         showsVerticalScrollIndicator={false}
       >
         {loading && !refreshing ? (
-          <ActivityIndicator size="large" color="#051D5C" style={{ marginTop: 24 }} />
+          <ActivityIndicator size="large" color="#051D5C" style={styles.loader} />
         ) : filteredList.length === 0 ? (
-          <View style={{ backgroundColor: '#FFFFFF', padding: 24, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
-            <Feather name="inbox" size={22} color="#6D83BA" style={{ marginBottom: 8 }} />
-            <Text style={{ fontSize: 12, color: '#64748B' }}>Tidak ada data pengajuan lembur.</Text>
+          <View style={styles.emptyCard}>
+            <Feather name="inbox" size={22} color="#6D83BA" style={styles.emptyIcon} />
+            <Text style={styles.emptyText}>Tidak ada data pengajuan lembur.</Text>
           </View>
         ) : (
           filteredList.map((item: any, idx: number) => {
             const isPending = item.status === 'PENDING';
             const isApproved = item.status === 'APPROVED';
             const isOwnRequest = String(item.user_id) === String(user?.id || user?.user_id);
+            const hasCheckedOut = item.has_checked_out !== false;
 
             return (
               <View
                 key={item.id || idx}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  borderRadius: 8,
-                  padding: 14,
-                  marginBottom: 12,
-                  borderWidth: 1,
-                  borderColor: '#E2E8F0',
-                  borderLeftWidth: 3.5,
-                  borderLeftColor: isApproved ? '#051D5C' : isPending ? '#F2B705' : '#DC2626',
-                }}
+                style={[
+                  styles.card,
+                  isApproved
+                    ? styles.cardApproved
+                    : isPending
+                    ? styles.cardPending
+                    : styles.cardRejected,
+                ]}
               >
-                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
-                  <View style={{ flex: 1, paddingRight: 8 }}>
-                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#051D5C' }}>
+                <View style={styles.cardHeader}>
+                  <View style={styles.applicantInfo}>
+                    <Text style={styles.applicantName}>
                       {item.applicant_name || 'Karyawan'}
                     </Text>
-                    <Text style={{ fontSize: 11, color: '#64748B', fontVariant: ['tabular-nums'], marginTop: 2 }}>
+                    <Text style={styles.applicantNip}>
                       NIP: {item.applicant_nip || '-'}
                     </Text>
                   </View>
 
                   <View
-                    style={{
-                      backgroundColor: isApproved
-                        ? 'rgba(5, 29, 92, 0.08)'
+                    style={
+                      isApproved
+                        ? styles.statusBadgeApproved
                         : isPending
-                        ? 'rgba(242, 183, 5, 0.18)'
-                        : '#FEF2F2',
-                      paddingHorizontal: 8,
-                      paddingVertical: 3,
-                      borderRadius: 4,
-                    }}
+                        ? styles.statusBadgePending
+                        : styles.statusBadgeRejected
+                    }
                   >
                     <Text
-                      style={{
-                        fontSize: 9,
-                        fontWeight: '800',
-                        color: isApproved ? '#051D5C' : isPending ? '#92400E' : '#DC2626',
-                      }}
+                      style={
+                        isApproved
+                          ? styles.textApproved
+                          : isPending
+                          ? styles.textPending
+                          : styles.textRejected
+                      }
                     >
                       {item.status_display || item.status}
                     </Text>
                   </View>
                 </View>
 
-                <View style={{ backgroundColor: '#F8FAFC', padding: 10, borderRadius: 6, borderWidth: 1, borderColor: '#F1F5F9', marginBottom: 12 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                <View style={styles.detailBox}>
+                  <View style={styles.dateRow}>
                     <Feather name="calendar" size={12} color="#6D83BA" />
-                    <Text style={{ fontSize: 12, color: '#3F3F46', fontVariant: ['tabular-nums'] }}>
-                      <Text style={{ fontWeight: '700', color: '#051D5C' }}>{item.date || '-'}</Text>
+                    <Text style={styles.dateText}>
+                      <Text style={styles.boldNavy}>{item.date || '-'}</Text>
                       {'  •  '}
-                      Durasi: <Text style={{ fontWeight: '700', color: '#051D5C' }}>{item.hours} Jam</Text>
+                      Durasi: <Text style={styles.boldNavy}>{item.hours} Jam</Text>
                     </Text>
                   </View>
-                  <Text style={{ fontSize: 12, color: '#09090B', lineHeight: 17, marginTop: 2 }}>
+                  <Text style={styles.reasonText}>
                     {item.reason || 'Tidak ada keterangan.'}
                   </Text>
                 </View>
 
+                {isPending && !hasCheckedOut && (
+                  <View style={styles.warningNote}>
+                    <Feather name="alert-circle" size={12} color="#B45309" />
+                    <Text style={styles.warningNoteText}>
+                      Menunggu teknisi melakukan Absen Pulang sebelum dapat disetujui.
+                    </Text>
+                  </View>
+                )}
+
                 {isPending && (
                   isOwnRequest ? (
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <View style={styles.lockNote}>
                       <Feather name="lock" size={12} color="#64748B" />
-                      <Text style={{ fontSize: 11, color: '#64748B', fontStyle: 'italic' }}>
+                      <Text style={styles.lockNoteText}>
                         Pengajuan milik sendiri tidak dapat disetujui secara mandiri.
                       </Text>
                     </View>
                   ) : (
-                    <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <View style={styles.buttonRow}>
                       <TouchableOpacity
-                        style={{
-                          flex: 1,
-                          backgroundColor: '#051D5C',
-                          paddingVertical: 10,
-                          borderRadius: 6,
-                          alignItems: 'center',
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          gap: 6,
-                        }}
+                        style={[
+                          styles.btnApprove,
+                          !hasCheckedOut && styles.btnApproveDisabled,
+                        ]}
                         onPress={() => handleAction(item.id, 'APPROVED')}
-                        disabled={submittingAction}
+                        disabled={submittingAction || !hasCheckedOut}
                       >
                         <Feather name="check" size={14} color="#F2B705" />
-                        <Text style={{ color: '#FFFFFF', fontWeight: '700', fontSize: 12 }}>Setujui</Text>
+                        <Text style={styles.btnText}>Setujui</Text>
                       </TouchableOpacity>
 
                       <TouchableOpacity
-                        style={{
-                          flex: 1,
-                          backgroundColor: '#FFFFFF',
-                          borderWidth: 1,
-                          borderColor: '#DC2626',
-                          paddingVertical: 10,
-                          borderRadius: 6,
-                          alignItems: 'center',
-                          flexDirection: 'row',
-                          justifyContent: 'center',
-                          gap: 6,
-                        }}
+                        style={styles.btnReject}
                         onPress={() => openRejectModal(item.id)}
                         disabled={submittingAction}
                       >
                         <Feather name="x" size={14} color="#DC2626" />
-                        <Text style={{ color: '#DC2626', fontWeight: '700', fontSize: 12 }}>Tolak</Text>
+                        <Text style={styles.btnRejectText}>Tolak</Text>
                       </TouchableOpacity>
                     </View>
                   )
@@ -337,30 +291,16 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
         )}
       </ScrollView>
 
-      {/* MODAL ALASAN PENOLAKAN WAJIB */}
       <Modal visible={rejectModalVisible} transparent animationType="fade">
-        <View style={{ flex: 1, backgroundColor: 'rgba(5, 29, 92, 0.65)', justifyContent: 'center', padding: 20 }}>
-          <View style={{ backgroundColor: '#FFFFFF', borderRadius: 10, padding: 18, borderWidth: 1, borderColor: '#E2E8F0' }}>
-            <Text style={{ fontSize: 15, fontWeight: '800', color: '#051D5C', marginBottom: 4 }}>
-              Tolak Pengajuan Lembur
-            </Text>
-            <Text style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>Tolak Pengajuan Lembur</Text>
+            <Text style={styles.modalSubtitle}>
               Alasan penolakan wajib diisi agar tercatat pada riwayat teknisi.
             </Text>
 
             <TextInput
-              style={{
-                backgroundColor: '#F8FAFC',
-                borderWidth: 1,
-                borderColor: '#CBD5E1',
-                borderRadius: 6,
-                padding: 10,
-                minHeight: 84,
-                textAlignVertical: 'top',
-                fontSize: 13,
-                color: '#09090B',
-                marginBottom: 14,
-              }}
+              style={styles.modalInput}
               placeholder="Tuliskan alasan penolakan..."
               placeholderTextColor="#94A3B8"
               multiline
@@ -368,27 +308,27 @@ export default function OvertimeApprovalScreen({ route, navigation }: any) {
               onChangeText={setRejectionReason}
             />
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={styles.buttonRow}>
               <TouchableOpacity
-                style={{ flex: 1, paddingVertical: 10, borderRadius: 6, borderWidth: 1, borderColor: '#CBD5E1', alignItems: 'center' }}
+                style={styles.modalCancelBtn}
                 onPress={() => setRejectModalVisible(false)}
                 disabled={submittingAction}
               >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#64748B' }}>Batal</Text>
+                <Text style={styles.modalCancelText}>Batal</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={{
-                  flex: 1,
-                  paddingVertical: 10,
-                  borderRadius: 6,
-                  backgroundColor: rejectionReason.trim() ? '#DC2626' : '#FCA5A5',
-                  alignItems: 'center',
-                }}
-                onPress={() => selectedOvertimeId && handleAction(selectedOvertimeId, 'REJECTED', rejectionReason)}
+                style={[
+                  styles.modalConfirmBtn,
+                  !rejectionReason.trim() && styles.modalConfirmBtnDisabled,
+                ]}
+                onPress={() =>
+                  selectedOvertimeId &&
+                  handleAction(selectedOvertimeId, 'REJECTED', rejectionReason)
+                }
                 disabled={!rejectionReason.trim() || submittingAction}
               >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFFFFF' }}>
+                <Text style={styles.btnText}>
                   {submittingAction ? 'Memproses...' : 'Konfirmasi Tolak'}
                 </Text>
               </TouchableOpacity>

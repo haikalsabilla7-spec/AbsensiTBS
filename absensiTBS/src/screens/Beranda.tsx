@@ -27,14 +27,16 @@ import {
 
 export default function HomeScreen({ route, navigation }: any) {
   const [currentUser, setCurrentUser] = useState<any>(route?.params?.user || null);
-  const [loadingSession, setLoadingSession] = useState<boolean>(!route?.params?.user);
+  const [savedActiveRole, setSavedActiveRole] = useState<string | null>(
+    route?.params?.activeRole || null
+  );
+  const [loadingSession, setLoadingSession] = useState<boolean>(true);
 
   const [currentTime, setCurrentTime] = useState<string>("");
   const [currentDate, setCurrentDate] = useState<string>("");
   const [isTimeAnchored, setIsTimeAnchored] = useState<boolean>(false);
   const [timeDriftWarning, setTimeDriftWarning] = useState<boolean>(false);
 
-  // State Koneksi & Antrean Offline
   const [isOnline, setIsOnline] = useState<boolean>(true);
   const [pendingQueueCount, setPendingQueueCount] = useState<number>(0);
   const [isSyncingNow, setIsSyncingNow] = useState<boolean>(false);
@@ -59,9 +61,9 @@ export default function HomeScreen({ route, navigation }: any) {
 
   useEffect(() => {
     (async () => {
-      let activeUser = currentUser;
-      if (!activeUser) {
-        try {
+      try {
+        let activeUser = route?.params?.user || currentUser;
+        if (!activeUser) {
           const savedSession = await AsyncStorage.getItem("user_session");
           if (savedSession) {
             activeUser = JSON.parse(savedSession);
@@ -73,21 +75,30 @@ export default function HomeScreen({ route, navigation }: any) {
             });
             return;
           }
-        } catch (e) {
-          console.error("Gagal membaca session user:", e);
-        } finally {
-          setLoadingSession(false);
         }
-      } else {
+
+        // Baca active_role tersimpan agar tidak reset ke Admin saat browser di-refresh
+        if (route?.params?.activeRole) {
+          await AsyncStorage.setItem("active_role", String(route.params.activeRole));
+          setSavedActiveRole(String(route.params.activeRole));
+        } else {
+          const storedRole = await AsyncStorage.getItem("active_role");
+          if (storedRole) {
+            setSavedActiveRole(storedRole);
+          } else if (activeUser?.role) {
+            setSavedActiveRole(String(activeUser.role));
+          }
+        }
+      } catch (e) {
+        console.error("Gagal membaca session user:", e);
+      } finally {
         setLoadingSession(false);
       }
 
-      // Sinkronisasi Jangkar Waktu Server WITA
       const anchored = await syncServerTimeAnchor();
       setIsTimeAnchored(anchored);
     })();
 
-    // Listener Status Jaringan Real-Time (Online / Offline)
     const unsubscribeNet = NetInfo.addEventListener((state) => {
       const connected = Boolean(state.isConnected);
       setIsOnline(connected);
@@ -97,7 +108,6 @@ export default function HomeScreen({ route, navigation }: any) {
       }
     });
 
-    // Update Jam Monotonik setiap 1 detik
     const updateLiveClock = () => {
       const verified = getVerifiedNow();
       const formatted = formatWitaClock(verified.date);
@@ -113,7 +123,7 @@ export default function HomeScreen({ route, navigation }: any) {
       clearInterval(timer);
       unsubscribeNet();
     };
-  }, [route?.params?.user]);
+  }, [route?.params?.user, route?.params?.activeRole]);
 
   useFocusEffect(
     useCallback(() => {
@@ -131,7 +141,7 @@ export default function HomeScreen({ route, navigation }: any) {
     );
   }
 
-  const rawRole = route?.params?.activeRole || currentUser?.role || "TECHNICIAN";
+  const rawRole = savedActiveRole || currentUser?.role || "TECHNICIAN";
   const currentRole = String(rawRole).toUpperCase();
 
   const isMultiRoleUser =
@@ -139,8 +149,7 @@ export default function HomeScreen({ route, navigation }: any) {
     String(currentUser?.role || "").toUpperCase().includes("MANAGER");
 
   const handleLogout = async () => {
-    // Catatan: Antrean offline TIDAK dihapus saat logout agar data tetap aman
-    await AsyncStorage.removeItem("user_session");
+    await AsyncStorage.multiRemove(["user_session", "active_role"]);
     navigation.reset({
       index: 0,
       routes: [{ name: "LoginScreen" }],
@@ -165,7 +174,6 @@ export default function HomeScreen({ route, navigation }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: "#F2F2F2" }}>
-      {/* TOP HEADER BERSIH */}
       <View
         style={{
           backgroundColor: "#FFFFFF",
@@ -267,7 +275,6 @@ export default function HomeScreen({ route, navigation }: any) {
         </View>
       </View>
 
-      {/* STRIP AZUL BRANT + HORIZONTE CLARO + SOL DE MINAS */}
       <View
         style={{
           backgroundColor: "#051D5C",
@@ -307,7 +314,6 @@ export default function HomeScreen({ route, navigation }: any) {
         </View>
       </View>
 
-      {/* INFO SELISIH JAM PERANGKAT (ANTI-MANIPULASI) */}
       {timeDriftWarning && (
         <View
           style={{
@@ -328,7 +334,6 @@ export default function HomeScreen({ route, navigation }: any) {
         </View>
       )}
 
-      {/* INDIKATOR ANTREAN OFFLINE (MUNCUL JIKA ADA DATA BELUM TERSINKRON) */}
       {pendingQueueCount > 0 && (
         <View
           style={{
@@ -368,7 +373,6 @@ export default function HomeScreen({ route, navigation }: any) {
         </View>
       )}
 
-      {/* MAIN CONTENT AREA */}
       <ScrollView contentContainerStyle={{ paddingBottom: 30 }} showsVerticalScrollIndicator={false}>
         {renderRoleDashboard()}
       </ScrollView>

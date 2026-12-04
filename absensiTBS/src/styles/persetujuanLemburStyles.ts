@@ -1,17 +1,116 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Platform } from 'react-native';
 import { Colors, Typography, Layout } from './theme';
 
 const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
   container: {
     flex: 1,
     backgroundColor: Colors.background,
     padding: Layout.paddingContainer,
+  },
+  scrollContent: {
+    padding: Layout.paddingContainer,
+    paddingBottom: 32,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 16,
+    paddingTop: Platform.OS === 'ios' ? 10 : 16,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border,
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingRight: 16,
+  },
+  backBtnText: {
+    fontSize: 14,
+    fontWeight: Typography.fontWeightBold,
+    color: '#051D5C',
+  },
+  headerTitle: {
+    fontSize: 15,
+    fontWeight: Typography.fontWeightBold,
+    color: Colors.textPrimary,
   },
   title: {
     fontSize: Typography.titleSize,
     fontWeight: Typography.fontWeightBold,
     color: Colors.textPrimary,
     marginBottom: 15,
+  },
+  filterSection: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 6,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: Layout.borderRadiusButton,
+    paddingHorizontal: 12,
+    marginBottom: 10,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    fontSize: 12,
+    color: Colors.textPrimary,
+  },
+  tabRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    alignItems: 'center',
+  },
+  tabBtnActive: {
+    borderColor: '#051D5C',
+    backgroundColor: '#051D5C',
+  },
+  tabText: {
+    fontSize: 10,
+    fontWeight: Typography.fontWeightBold,
+    color: '#64748B',
+  },
+  tabTextActive: {
+    color: '#FFFFFF',
+  },
+  loader: {
+    marginTop: 24,
+  },
+  emptyCard: {
+    backgroundColor: Colors.surface,
+    padding: 24,
+    borderRadius: Layout.borderRadiusCard,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  emptyIcon: {
+    marginBottom: 8,
+  },
+  emptyText: {
+    fontSize: 12,
+    color: '#64748B',
   },
   card: {
     backgroundColor: Colors.surface,
@@ -20,7 +119,92 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: Colors.border,
+    borderLeftWidth: 3.5,
     elevation: 1,
+  },
+  cardApproved: {
+    borderLeftColor: '#051D5C',
+  },
+  cardPending: {
+    borderLeftColor: '#F2B705',
+  },
+  cardRejected: {
+    borderLeftColor: '#DC2626',
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: 10,
+  },
+  applicantInfo: {
+    flex: 1,
+    paddingRight: 8,
+  },
+  applicantName: {
+    fontSize: 14,
+    fontWeight: Typography.fontWeightBold,
+    color: '#051D5C',
+  },
+  applicantNip: {
+    fontSize: 11,
+    color: '#64748B',
+    fontVariant: ['tabular-nums'],
+    marginTop: 2,
+  },
+  detailBox: {
+    backgroundColor: '#F8FAFC',
+    padding: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    marginBottom: 12,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4,
+  },
+  dateText: {
+    fontSize: 12,
+    color: '#3F3F46',
+    fontVariant: ['tabular-nums'],
+  },
+  boldNavy: {
+    fontWeight: Typography.fontWeightBold,
+    color: '#051D5C',
+  },
+  reasonText: {
+    fontSize: 12,
+    color: Colors.textPrimary,
+    lineHeight: 17,
+    marginTop: 2,
+  },
+  warningNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFBEB',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 6,
+    marginBottom: 10,
+  },
+  warningNoteText: {
+    fontSize: 11,
+    color: '#92400E',
+    flex: 1,
+  },
+  lockNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  lockNoteText: {
+    fontSize: 11,
+    color: '#64748B',
+    fontStyle: 'italic',
   },
   label: {
     fontSize: Typography.bodySize,
@@ -45,21 +229,38 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 10,
+    marginTop: 4,
   },
   btnApprove: {
     flex: 1,
-    backgroundColor: Colors.success,
+    backgroundColor: '#051D5C',
     paddingVertical: 10,
     borderRadius: Layout.borderRadiusButton,
     alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  btnApproveDisabled: {
+    backgroundColor: '#94A3B8',
+    opacity: 0.7,
   },
   btnReject: {
     flex: 1,
-    backgroundColor: Colors.danger,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: '#DC2626',
     paddingVertical: 10,
     borderRadius: Layout.borderRadiusButton,
     alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  btnRejectText: {
+    color: '#DC2626',
+    fontWeight: Typography.fontWeightBold,
+    fontSize: 12,
   },
   btnSubmit: {
     backgroundColor: Colors.primary,
@@ -71,7 +272,7 @@ const styles = StyleSheet.create({
   btnText: {
     color: Colors.textLight,
     fontWeight: Typography.fontWeightBold,
-    fontSize: Typography.subtitleSize,
+    fontSize: 12,
   },
   statusBadgePending: {
     backgroundColor: Colors.bgWarningLight,
@@ -91,9 +292,80 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: Layout.borderRadiusBadge,
   },
-  textPending: { color: Colors.textWarning, fontWeight: Typography.fontWeightBold, fontSize: Typography.captionSize },
-  textApproved: { color: Colors.textSuccess, fontWeight: Typography.fontWeightBold, fontSize: Typography.captionSize },
-  textRejected: { color: Colors.textDanger, fontWeight: Typography.fontWeightBold, fontSize: Typography.captionSize },
+  textPending: {
+    color: Colors.textWarning,
+    fontWeight: Typography.fontWeightBold,
+    fontSize: Typography.captionSize,
+  },
+  textApproved: {
+    color: Colors.textSuccess,
+    fontWeight: Typography.fontWeightBold,
+    fontSize: Typography.captionSize,
+  },
+  textRejected: {
+    color: Colors.textDanger,
+    fontWeight: Typography.fontWeightBold,
+    fontSize: Typography.captionSize,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(5, 29, 92, 0.65)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 10,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  modalTitle: {
+    fontSize: 15,
+    fontWeight: Typography.fontWeightBold,
+    color: '#051D5C',
+    marginBottom: 4,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    color: '#64748B',
+    marginBottom: 12,
+  },
+  modalInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: Colors.border,
+    borderRadius: 6,
+    padding: 10,
+    minHeight: 84,
+    textAlignVertical: 'top',
+    fontSize: 13,
+    color: Colors.textPrimary,
+    marginBottom: 14,
+  },
+  modalCancelBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+  },
+  modalCancelText: {
+    fontSize: 12,
+    fontWeight: Typography.fontWeightBold,
+    color: '#64748B',
+  },
+  modalConfirmBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 6,
+    backgroundColor: '#DC2626',
+    alignItems: 'center',
+  },
+  modalConfirmBtnDisabled: {
+    backgroundColor: '#FCA5A5',
+  },
 });
 
 export default styles;

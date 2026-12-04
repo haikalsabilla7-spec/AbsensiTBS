@@ -14,6 +14,8 @@ import {
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Location from 'expo-location';
 import { Feather } from '@expo/vector-icons';
+import { BASE_URL } from '../config/api';
+import styles from '../styles/laporanPekerjaanStyles';
 
 export default function WorkProgressScreen({ route, navigation }: any) {
   const user = route?.params?.user || {};
@@ -27,8 +29,6 @@ export default function WorkProgressScreen({ route, navigation }: any) {
   const [description, setDescription] = useState<string>('');
   const [location, setLocation] = useState<Location.LocationObject | null>(null);
   const [loadingSubmit, setLoadingSubmit] = useState<boolean>(false);
-
-  const BASE_URL = 'http://127.0.0.1:8000';
 
   useEffect(() => {
     (async () => {
@@ -138,100 +138,63 @@ export default function WorkProgressScreen({ route, navigation }: any) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }}>
-      {/* TOP HEADER */}
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          backgroundColor: '#FFFFFF',
-          paddingHorizontal: 16,
-          paddingTop: Platform.OS === 'ios' ? 10 : 16,
-          paddingBottom: 14,
-          borderBottomWidth: 1,
-          borderBottomColor: '#E2E8F0',
-        }}
-      >
-        <TouchableOpacity
-          onPress={() => navigation?.goBack()}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingRight: 16 }}
-        >
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => navigation?.goBack()} style={styles.backBtn}>
           <Feather name="arrow-left" size={18} color="#051D5C" />
-          <Text style={{ fontSize: 14, fontWeight: '700', color: '#051D5C' }}>Kembali</Text>
+          <Text style={styles.backBtnText}>Kembali</Text>
         </TouchableOpacity>
-        <Text style={{ fontSize: 15, fontWeight: '700', color: '#09090B' }}>
-          Lapor Progres Lapangan
-        </Text>
+        <Text style={styles.headerTitle}>Lapor Progres Lapangan</Text>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} showsVerticalScrollIndicator={false}>
-        {/* STATUS PEKERJAAN */}
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 14 }}>
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#051D5C', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 10 }}>
-            Status Pekerjaan
-          </Text>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Status Pekerjaan</Text>
+          <View style={styles.statusRow}>
             <TouchableOpacity
-              style={{
-                flex: 1,
-                paddingVertical: 11,
-                borderRadius: 6,
-                borderWidth: 1,
-                borderColor: statusPekerjaan === 'IN_PROGRESS' ? '#051D5C' : '#CBD5E1',
-                backgroundColor: statusPekerjaan === 'IN_PROGRESS' ? 'rgba(5, 29, 92, 0.08)' : '#FFFFFF',
-                alignItems: 'center',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                gap: 6,
-              }}
+              style={[styles.statusBtn, statusPekerjaan === 'IN_PROGRESS' && styles.statusBtnActive]}
               onPress={() => setStatusPekerjaan('IN_PROGRESS')}
             >
-              <Feather name="loader" size={14} color={statusPekerjaan === 'IN_PROGRESS' ? '#051D5C' : '#64748B'} />
-              <Text style={{ fontSize: 12, fontWeight: '700', color: statusPekerjaan === 'IN_PROGRESS' ? '#051D5C' : '#64748B' }}>
+              <Feather
+                name="loader"
+                size={14}
+                color={statusPekerjaan === 'IN_PROGRESS' ? '#051D5C' : '#64748B'}
+              />
+              <Text
+                style={[
+                  styles.statusBtnText,
+                  statusPekerjaan === 'IN_PROGRESS' && styles.statusBtnTextActive,
+                ]}
+              >
                 Dalam Proses
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={{
-                flex: 1,
-                paddingVertical: 11,
-                borderRadius: 6,
-                borderWidth: 1,
-                borderColor: statusPekerjaan === 'COMPLETED' ? '#051D5C' : '#CBD5E1',
-                backgroundColor: statusPekerjaan === 'COMPLETED' ? 'rgba(5, 29, 92, 0.08)' : '#FFFFFF',
-                alignItems: 'center',
-                flexDirection: 'row',
-                justifyContent: 'center',
-                gap: 6,
-              }}
+              style={[styles.statusBtn, statusPekerjaan === 'COMPLETED' && styles.statusBtnActive]}
               onPress={() => setStatusPekerjaan('COMPLETED')}
             >
-              <Feather name="check-circle" size={14} color={statusPekerjaan === 'COMPLETED' ? '#051D5C' : '#64748B'} />
-              <Text style={{ fontSize: 12, fontWeight: '700', color: statusPekerjaan === 'COMPLETED' ? '#051D5C' : '#64748B' }}>
+              <Feather
+                name="check-circle"
+                size={14}
+                color={statusPekerjaan === 'COMPLETED' ? '#051D5C' : '#64748B'}
+              />
+              <Text
+                style={[
+                  styles.statusBtnText,
+                  statusPekerjaan === 'COMPLETED' && styles.statusBtnTextActive,
+                ]}
+              >
                 Selesai
               </Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* URAIAN PEKERJAAN */}
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 14 }}>
-          <Text style={{ fontSize: 11, fontWeight: '800', color: '#051D5C', letterSpacing: 0.5, textTransform: 'uppercase', marginBottom: 8 }}>
-            Uraian & Detail Pekerjaan
-          </Text>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitleCompact}>Uraian & Detail Pekerjaan</Text>
           <TextInput
-            style={{
-              backgroundColor: '#F8FAFC',
-              borderWidth: 1,
-              borderColor: '#CBD5E1',
-              borderRadius: 6,
-              padding: 12,
-              minHeight: 100,
-              textAlignVertical: 'top',
-              fontSize: 13,
-              color: '#09090B',
-            }}
+            style={styles.textArea}
             placeholder="Tuliskan deskripsi perbaikan, unit alat berat, atau kendala di jobsite..."
             placeholderTextColor="#94A3B8"
             multiline
@@ -240,97 +203,53 @@ export default function WorkProgressScreen({ route, navigation }: any) {
           />
         </View>
 
-        {/* FOTO BUKTI LAPANGAN */}
-        <View style={{ backgroundColor: '#FFFFFF', borderRadius: 8, padding: 14, borderWidth: 1, borderColor: '#E2E8F0', marginBottom: 16 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: '#051D5C', letterSpacing: 0.5, textTransform: 'uppercase' }}>
-              Dokumentasi Foto
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={styles.cardPhoto}>
+          <View style={styles.photoHeader}>
+            <Text style={styles.sectionTitleNoMargin}>Dokumentasi Foto</Text>
+            <View style={styles.gpsBadge}>
               <Feather name="map-pin" size={12} color={location ? '#051D5C' : '#94A3B8'} />
-              <Text style={{ fontSize: 10, fontWeight: '700', color: location ? '#051D5C' : '#94A3B8', fontVariant: ['tabular-nums'] }}>
-                {location ? `${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}` : 'Mencari GPS...'}
+              <Text style={[styles.gpsText, location && styles.gpsTextActive]}>
+                {location
+                  ? `${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}`
+                  : 'Mencari GPS...'}
               </Text>
             </View>
           </View>
 
           {showCamera ? (
-            <View style={{ height: 280, borderRadius: 8, overflow: 'hidden', backgroundColor: '#09090B', position: 'relative' }}>
-              <CameraView ref={cameraRef} style={{ width: '100%', height: '100%' }} facing="back" />
-              <View style={{ position: 'absolute', bottom: 14, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: 14 }}>
-                <TouchableOpacity
-                  onPress={() => setShowCamera(false)}
-                  style={{ backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 6 }}
-                >
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#09090B' }}>Batal</Text>
+            <View style={styles.cameraWrapper}>
+              <CameraView ref={cameraRef} style={styles.cameraView} facing="back" />
+              <View style={styles.cameraControls}>
+                <TouchableOpacity onPress={() => setShowCamera(false)} style={styles.cancelCamBtn}>
+                  <Text style={styles.cancelCamText}>Batal</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={handleTakePhoto}
-                  style={{ backgroundColor: '#051D5C', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 6, flexDirection: 'row', alignItems: 'center', gap: 6 }}
-                >
+                <TouchableOpacity onPress={handleTakePhoto} style={styles.captureBtn}>
                   <Feather name="camera" size={14} color="#F2B705" />
-                  <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFFFFF' }}>Ambil Gambar</Text>
+                  <Text style={styles.captureBtnText}>Ambil Gambar</Text>
                 </TouchableOpacity>
               </View>
             </View>
           ) : capturedPhoto ? (
-            <View style={{ position: 'relative', borderRadius: 8, overflow: 'hidden', borderWidth: 1, borderColor: '#CBD5E1' }}>
-              <Image source={{ uri: capturedPhoto }} style={{ width: '100%', height: 220 }} />
-              <TouchableOpacity
-                onPress={handleOpenCamera}
-                style={{
-                  position: 'absolute',
-                  bottom: 10,
-                  right: 10,
-                  backgroundColor: '#FFFFFF',
-                  paddingHorizontal: 12,
-                  paddingVertical: 7,
-                  borderRadius: 6,
-                  borderWidth: 1,
-                  borderColor: '#051D5C',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-              >
+            <View style={styles.previewWrapper}>
+              <Image source={{ uri: capturedPhoto }} style={styles.previewImage} />
+              <TouchableOpacity onPress={handleOpenCamera} style={styles.retakeBtn}>
                 <Feather name="refresh-cw" size={13} color="#051D5C" />
-                <Text style={{ fontSize: 11, fontWeight: '700', color: '#051D5C' }}>Foto Ulang</Text>
+                <Text style={styles.retakeBtnText}>Foto Ulang</Text>
               </TouchableOpacity>
             </View>
           ) : (
-            <TouchableOpacity
-              onPress={handleOpenCamera}
-              style={{
-                borderWidth: 1,
-                borderStyle: 'dashed',
-                borderColor: '#6D83BA',
-                backgroundColor: '#F8FAFC',
-                borderRadius: 8,
-                paddingVertical: 28,
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <View style={{ width: 38, height: 38, borderRadius: 8, backgroundColor: 'rgba(5, 29, 92, 0.08)', justifyContent: 'center', alignItems: 'center' }}>
+            <TouchableOpacity onPress={handleOpenCamera} style={styles.uploadPlaceholder}>
+              <View style={styles.uploadIconBox}>
                 <Feather name="camera" size={18} color="#051D5C" />
               </View>
-              <Text style={{ fontSize: 12, fontWeight: '700', color: '#051D5C' }}>Buka Kamera Bukti Kerja</Text>
-              <Text style={{ fontSize: 11, color: '#64748B' }}>Wajib foto langsung di area pekerjaan</Text>
+              <Text style={styles.uploadTitle}>Buka Kamera Bukti Kerja</Text>
+              <Text style={styles.uploadSub}>Wajib foto langsung di area pekerjaan</Text>
             </TouchableOpacity>
           )}
         </View>
 
-        {/* TOMBOL KIRIM */}
         <TouchableOpacity
-          style={{
-            backgroundColor: loadingSubmit ? '#6D83BA' : '#051D5C',
-            paddingVertical: 14,
-            borderRadius: 8,
-            alignItems: 'center',
-            flexDirection: 'row',
-            justifyContent: 'center',
-            gap: 8,
-          }}
+          style={[styles.submitBtn, loadingSubmit && styles.submitBtnDisabled]}
           onPress={handleSubmit}
           disabled={loadingSubmit}
         >
@@ -339,7 +258,7 @@ export default function WorkProgressScreen({ route, navigation }: any) {
           ) : (
             <>
               <Feather name="send" size={15} color="#F2B705" />
-              <Text style={{ color: '#FFFFFF', fontSize: 13, fontWeight: '700' }}>Kirim Laporan Progres</Text>
+              <Text style={styles.submitBtnText}>Kirim Laporan Progres</Text>
             </>
           )}
         </TouchableOpacity>

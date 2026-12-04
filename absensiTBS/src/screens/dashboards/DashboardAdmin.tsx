@@ -2,6 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
+import { BASE_URL } from '../../config/api';
+import dashboardStyles from '../../styles/dashboardStyles';
 
 export default function DashboardAdmin(props: any) {
   const user = props.user || props.route?.params?.user;
@@ -11,34 +13,34 @@ export default function DashboardAdmin(props: any) {
   const [stats, setStats] = useState({
     totalUsers: 0,
     presentToday: 0,
-    pendingOvertime: 0,
+    progressToday: 0,
   });
 
   const fetchAdminStats = async () => {
-    const BASE_URL = 'http://127.0.0.1:8000';
-
     try {
-      const resUsers = await fetch(`${BASE_URL}/api/users/`);
-      const dataUsers = await resUsers.json();
-      const userCount = Array.isArray(dataUsers) ? dataUsers.length : 0;
+      const [resUsers, resAttendance, resProgress] = await Promise.all([
+        fetch(`${BASE_URL}/api/users/`),
+        fetch(`${BASE_URL}/api/attendance/list/`),
+        fetch(`${BASE_URL}/api/work-progress/list/`),
+      ]);
 
-      const resAttendance = await fetch(`${BASE_URL}/api/attendance/list/`);
+      const dataUsers = await resUsers.json();
       const dataAttendance = await resAttendance.json();
+      const dataProgress = await resProgress.json();
       const todayStr = new Date().toLocaleDateString('en-CA');
-      const todayCount = Array.isArray(dataAttendance)
+
+      const userCount = Array.isArray(dataUsers) ? dataUsers.length : 0;
+      const todayAttendCount = Array.isArray(dataAttendance)
         ? dataAttendance.filter((item: any) => String(item.date).split('T')[0] === todayStr).length
         : 0;
-
-      const resOvertime = await fetch(`${BASE_URL}/api/overtime/list/`);
-      const dataOvertime = await resOvertime.json();
-      const pendingCount = Array.isArray(dataOvertime)
-        ? dataOvertime.filter((item: any) => item.status === 'PENDING').length
+      const todayProgressCount = Array.isArray(dataProgress)
+        ? dataProgress.filter((item: any) => String(item.created_at).startsWith(todayStr)).length
         : 0;
 
       setStats({
         totalUsers: userCount,
-        presentToday: todayCount,
-        pendingOvertime: pendingCount,
+        presentToday: todayAttendCount,
+        progressToday: todayProgressCount,
       });
     } catch (e) {
       console.error('Error fetching admin stats:', e);
@@ -54,67 +56,50 @@ export default function DashboardAdmin(props: any) {
   );
 
   const adminMenus = [
-    { title: 'Karyawan', icon: 'users' as const, bg: 'rgba(5, 29, 92, 0.08)', color: '#051D5C', screen: 'UserManagementScreen' },
-    { title: 'Rekap Absen', icon: 'map-pin' as const, bg: 'rgba(109, 131, 186, 0.16)', color: '#051D5C', screen: 'AttendanceListScreen' },
-    { title: 'Progres Field', icon: 'clipboard' as const, bg: 'rgba(5, 29, 92, 0.08)', color: '#051D5C', screen: 'WorkProgressListScreen' },
-    { title: 'Approval Lembur', icon: 'clock' as const, bg: 'rgba(242, 183, 5, 0.18)', color: '#92400E', screen: 'OvertimeApprovalScreen' },
+    { title: 'Karyawan', icon: 'users' as const, bgStyle: dashboardStyles.bgNavySoft, color: '#051D5C', screen: 'UserManagementScreen' },
+    { title: 'Rekap Absen', icon: 'map-pin' as const, bgStyle: dashboardStyles.bgSlateSoft, color: '#051D5C', screen: 'AttendanceListScreen' },
+    { title: 'Progres Field', icon: 'clipboard' as const, bgStyle: dashboardStyles.bgGoldSoft, color: '#92400E', screen: 'WorkProgressListScreen' },
   ];
 
   return (
-    <View style={{ padding: 16 }}>
-      {/* STATISTIK RINGKASAN */}
-      <View style={{ flexDirection: 'row', gap: 8, marginBottom: 16 }}>
-        <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 8, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+    <View style={dashboardStyles.wrapper}>
+      <View style={dashboardStyles.statsRow}>
+        <View style={dashboardStyles.statBox}>
           {loading ? <ActivityIndicator size="small" color="#051D5C" /> : (
-            <Text style={{ fontSize: 18, fontWeight: '800', color: '#051D5C', fontVariant: ['tabular-nums'] }}>{stats.totalUsers}</Text>
+            <Text style={dashboardStyles.statValue}>{stats.totalUsers}</Text>
           )}
-          <Text style={{ fontSize: 10, color: '#64748B', fontWeight: '600', marginTop: 2 }}>Karyawan</Text>
+          <Text style={dashboardStyles.statTitle}>Karyawan</Text>
         </View>
 
-        <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 8, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+        <View style={dashboardStyles.statBox}>
           {loading ? <ActivityIndicator size="small" color="#051D5C" /> : (
-            <Text style={{ fontSize: 18, fontWeight: '800', color: '#051D5C', fontVariant: ['tabular-nums'] }}>{stats.presentToday}</Text>
+            <Text style={dashboardStyles.statValue}>{stats.presentToday}</Text>
           )}
-          <Text style={{ fontSize: 10, color: '#64748B', fontWeight: '600', marginTop: 2 }}>Hadir Hari Ini</Text>
+          <Text style={dashboardStyles.statTitle}>Hadir Hari Ini</Text>
         </View>
 
-        <View style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 8, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' }}>
+        <View style={dashboardStyles.statBox}>
           {loading ? <ActivityIndicator size="small" color="#051D5C" /> : (
-            <Text style={{ fontSize: 18, fontWeight: '800', color: stats.pendingOvertime > 0 ? '#B45309' : '#051D5C', fontVariant: ['tabular-nums'] }}>
-              {stats.pendingOvertime}
-            </Text>
+            <Text style={dashboardStyles.statValue}>{stats.progressToday}</Text>
           )}
-          <Text style={{ fontSize: 10, color: '#64748B', fontWeight: '600', marginTop: 2 }}>Pending Lembur</Text>
+          <Text style={dashboardStyles.statTitle}>Progres Hari Ini</Text>
         </View>
       </View>
 
-      {/* MENU UTAMA OPERASIONAL */}
-      <Text style={{ fontSize: 10, fontWeight: '800', color: '#64748B', letterSpacing: 0.8, marginBottom: 10, textTransform: 'uppercase' }}>
-        Menu Operasional
-      </Text>
+      <Text style={dashboardStyles.sectionLabelSpaced}>Administrasi & Rekap</Text>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <View style={dashboardStyles.gridContainer}>
         {adminMenus.map((m, idx) => (
           <TouchableOpacity
             key={idx}
-            style={{
-              width: '48%',
-              backgroundColor: '#FFFFFF',
-              borderRadius: 8,
-              padding: 12,
-              borderWidth: 1,
-              borderColor: '#E2E8F0',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 10,
-            }}
+            style={dashboardStyles.gridItem}
             onPress={() => navigation.navigate(m.screen, { user })}
             activeOpacity={0.7}
           >
-            <View style={{ width: 34, height: 34, borderRadius: 8, backgroundColor: m.bg, justifyContent: 'center', alignItems: 'center' }}>
+            <View style={[dashboardStyles.gridIconBox, m.bgStyle]}>
               <Feather name={m.icon} size={16} color={m.color} />
             </View>
-            <Text style={{ fontSize: 12, fontWeight: '700', color: '#051D5C', flex: 1 }} numberOfLines={1}>
+            <Text style={dashboardStyles.gridLabel} numberOfLines={1}>
               {m.title}
             </Text>
           </TouchableOpacity>
